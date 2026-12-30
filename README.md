@@ -1,89 +1,53 @@
-# IR Object Counter System
+# IR Object Counter
 
-## Project Preview
+An Arduino-based event counter that increments once when a digital sensor input becomes active. The project demonstrates edge-based event detection, input debouncing, and serial output.
 
-![Tinkercad Circuit](./images/Ir%20Sensor%20Circuit.png)
-## Project Demonstration
+## Simulation note
 
-This project was successfully simulated in Tinkercad.
-The object detection signal was simulated using a push button due to IR sensor simulation limitations in Tinkercad.
-The counting logic was validated through real-time Serial Monitor output and LED indication.
+The project was demonstrated in Tinkercad. Because of simulator limitations for the IR sensor, a push button was used to represent the sensor's digital output. The simulation validates the input and counting logic; it does **not** establish physical IR sensor performance.
 
-## Project Overview
+## Behavior
 
-This project implements a real-time object counting system using Arduino. The system detects object-passing events and increments a counter whenever a new object is detected.
+- Reads the sensor signal on digital pin D8.
+- Uses `INPUT_PULLUP`; the active event is assumed to be a LOW signal.
+- Applies a 30 ms stability interval to reject short input fluctuations.
+- Increments the count once when the stable input changes to LOW.
+- Prints the updated count to the Serial Monitor at 9600 baud.
+- Turns the indicator LED on while the input is active.
 
-The count is continuously displayed on the Serial Monitor for monitoring and debugging purposes.
-This project was developed as part of robotics training under the Automation & Coding Department (TRSKNCOE Training 2026).
+## Pin map
 
-## Features
+| Signal | Arduino pin |
+|---|---:|
+| Sensor output / simulated button input | D8 |
+| Indicator LED | D13 |
 
-- Real-time object counting
-- State-change detection logic
-- Serial Monitor count display
-- LED indication during detection
-- Noise-resistant counting approach
-- Arduino-based implementation
+With `INPUT_PULLUP`, a push button used for simulation should connect the input pin to GND when pressed. For an IR module, confirm that its output polarity matches the active-LOW assumption.
 
-## Components Used
+## Run
 
-- Arduino UNO
-- IR Sensor (simulated using push button in Tinkercad)
-- LED
-- Jumper Wires
-- Breadboard
-- Tinkercad
+1. Open `ir_object_counter.ino` in the Arduino IDE.
+2. Select Arduino Uno and the correct port, or open the Tinkercad circuit.
+3. Check the wiring and active-LOW input assumption.
+4. Upload or start the simulation.
+5. Open the Serial Monitor at **9600 baud** and trigger the input.
 
-## Working Logic
+## Validation and scope
 
-1. The system continuously monitors the sensor input.
-2. A count is incremented only when the signal changes from HIGH to LOW.
-3. This prevents multiple counts for a single object.
-4. The current count is displayed on the Serial Monitor.
-5. An LED indicates detection status.
+- **Environment:** Tinkercad simulation using a push button as the sensor signal.
+- **Physical IR sensor validation:** not claimed by this repository.
+- The counter is held in RAM and resets when the board restarts.
 
-## Key Concept: State-Change Detection
+## Current limitations
 
-Instead of counting continuously while an object is present, the system detects transitions:
+- No EEPROM or other non-volatile count storage.
+- No display beyond the Serial Monitor.
+- No direction detection or object-spacing logic.
+- Debounce timing may need adjustment for a specific sensor module.
 
-- Previous State = HIGH
-- Current State = LOW
+## Possible next steps
 
-Only at this transition is the counter incremented.
-This improves counting accuracy and prevents duplicate counts.
-
-## Programming Language
-
-- C++ (Arduino IDE)
-  
-## Learning Outcomes
-
-- IR sensor interfacing
-- Event-driven programming
-- State-change detection
-- Counter implementation
-- Serial communication
-- Embedded systems logic
-- Debugging Arduino applications
-
-## Challenges Faced
-
-The main challenge was ensuring that a single object would only be counted once. Implementing state-change detection helped improve counting reliability and reduced false increments.
-
-## Simulation Note
-
-Tinkercad has limited support for realistic IR object detection simulation. To validate the counting logic, a push button was used to simulate the digital output of an IR sensor.
-
-The counting algorithm remains the same as a real IR sensor implementation.
-
-## Future Improvements
-
-- Add LCD/OLED count display
-- Store count in EEPROM
-- Add wireless monitoring
-- Implement bidirectional counting
-
-## Author
-
-Robotics & Embedded Systems Enthusiast-Siddhant Hirave
-TRSKNCOE Training 2026
+- Verify signal polarity and timing with a physical IR module.
+- Add an optional reset input.
+- Add non-volatile storage with a documented write strategy.
+- Add a display or structured serial output.
