@@ -1,47 +1,33 @@
-namespace {
-constexpr byte SENSOR_PIN = 8;
-constexpr byte INDICATOR_LED_PIN = 13;
-constexpr unsigned long DEBOUNCE_INTERVAL_MS = 30;
+int irPin = 8;
+int red = 13;
+int count = 0;
+int laststate = HIGH;
+int lastPrintState = HIGH;
 
-int objectCount = 0;
-int lastRawState = HIGH;
-int stableState = HIGH;
-unsigned long lastStateChangeMs = 0;
-}  // namespace
-
-void setup() {
-  pinMode(SENSOR_PIN, INPUT_PULLUP);
-  pinMode(INDICATOR_LED_PIN, OUTPUT);
-
-  digitalWrite(INDICATOR_LED_PIN, LOW);
-
+void setup() {  
+  pinMode(irPin, INPUT_PULLUP);
+  pinMode(red, OUTPUT);
   Serial.begin(9600);
-  Serial.println(F("Object counter ready"));
+
 }
-
 void loop() {
-  const int rawState = digitalRead(SENSOR_PIN);
+  int currentstate = digitalRead(irPin);
+  if (currentstate == LOW && laststate == HIGH) {
+    count++;
+    digitalWrite(red, HIGH);
+    Serial.print("Count: ");
+    Serial.println(count);
+}
+  
+  if (currentstate == HIGH && lastPrintState == LOW) {
+    digitalWrite(red, LOW);
+    Serial.println("Enemy Is Far!");
+}
+  
+  laststate = currentstate;
+  lastPrintState = currentstate;
 
-  if (rawState != lastRawState) {
-    lastRawState = rawState;
-    lastStateChangeMs = millis();
-  }
-
-  const bool inputHasSettled =
-      (millis() - lastStateChangeMs) >= DEBOUNCE_INTERVAL_MS;
-
-  if (inputHasSettled && rawState != stableState) {
-    stableState = rawState;
-
-    // INPUT_PULLUP means an active-low sensor signal is LOW.
-    if (stableState == LOW) {
-      ++objectCount;
-      digitalWrite(INDICATOR_LED_PIN, HIGH);
-
-      Serial.print(F("Count: "));
-      Serial.println(objectCount);
-    } else {
-      digitalWrite(INDICATOR_LED_PIN, LOW);
-    }
-  }
+  delay(50);
+}
+delay(50);
 }
